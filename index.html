@@ -36,8 +36,8 @@ header p{margin:0;font-size:14px;opacity:.9}
 .hint{margin:0;font-size:13px;color:var(--sub);text-align:center}
 .steps{padding:16px max(16px,2vw) 40px;border-left:1px solid var(--line)}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:16px;position:sticky;top:0;background:var(--bg);padding-block:6px;z-index:2}
-.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 2px;font-size:13px;font-weight:700;cursor:pointer;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
-.tabs b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:5px 2px;font-size:13px;font-weight:700;cursor:pointer;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+.tabs b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--line);font-size:11px}
 .tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
 .tabs button[aria-selected=true] b{background:#fff;color:var(--red)}
 .pane[hidden]{display:none}
@@ -74,12 +74,19 @@ textarea:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in s
 .sel[hidden]{display:none}
 .selhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .selhead b{font-size:15px}
-.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:14px}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;font-size:14px}
 input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .sm{min-height:38px;padding:5px 11px;font-size:14px}
 .note{font-size:13px;color:var(--sub);margin:8px 0 0}
 #msgOut{min-height:1.6em;font-weight:700;color:var(--red)}
 #printArea{display:none}
+.ic{width:26px;height:26px;vertical-align:-7px;margin-right:6px;flex:none}
+.big .ic{width:32px;height:32px;vertical-align:-9px}
+.btn:not(.sub) .ic{background:#fff8ef;border-radius:8px;padding:2px}
+.tic{width:30px;height:30px;display:block}
+.tabs button{position:relative}.tabs button span{white-space:nowrap}.tabs b{position:absolute;top:3px;left:3px}
+.tabs button[aria-selected=true] .tic{background:#fff8ef;border-radius:8px;padding:1px}
+.sl span{display:flex;align-items:center}
 .undo{display:flex;gap:8px;justify-content:center}
 .undo .btn:disabled{opacity:.4;cursor:default}
 .cont{margin-top:20px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--panel)}
@@ -104,14 +111,14 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 <header><h1>年賀状メーカー</h1><p>2027年（令和9年）は ひつじ年</p></header>
 <main class="app">
   <section class="stage" aria-label="はがきのプレビュー">
-    <div class="undo"><button class="btn sub sm" id="undoBtn" disabled>↶ 1つ戻る</button><button class="btn sub sm" id="redoBtn" disabled>1つ進む ↷</button></div>
+    <div class="undo"><button class="btn sub sm" id="undoBtn" disabled><img class="ic" src="ui/i-undo.png" alt="">1つ戻る</button><button class="btn sub sm" id="redoBtn" disabled><img class="ic" src="ui/i-redo.png" alt="">1つ進む</button></div>
     <canvas id="cv" aria-label="作っている年賀状"></canvas>
     <p class="hint">文字・イラスト・写真をさわると、えらんで動かせます。2本指でひろげると大きくなります。</p>
     <div class="sel" id="sel" hidden>
       <div class="selhead"><b id="selName">えらんだもの</b>
-        <div class="row"><button class="btn sub sm" id="selUp">前へ</button><button class="btn sub sm" id="selDown">うしろへ</button><button class="btn sub sm" id="selDel">けす</button><button class="btn sub sm" id="selOff">とじる</button></div></div>
-      <label class="sl">大きさ<input type="range" id="selSize" min="0" max="1000"></label>
-      <label class="sl">かたむき<input type="range" id="selRot" min="-45" max="45" step="1" list="rot0"><datalist id="rot0"><option value="0"></option></datalist></label>
+        <div class="row"><button class="btn sub sm" id="selUp"><img class="ic" src="ui/i-up.png" alt="">前へ</button><button class="btn sub sm" id="selDown"><img class="ic" src="ui/i-down.png" alt="">うしろへ</button><button class="btn sub sm" id="selDel"><img class="ic" src="ui/i-del.png" alt="">けす</button><button class="btn sub sm" id="selOff"><img class="ic" src="ui/i-close.png" alt="">とじる</button></div></div>
+      <label class="sl"><span><img class="ic" src="ui/i-size.png" alt="">大きさ</span><input type="range" id="selSize" min="0" max="1000"></label>
+      <label class="sl"><span><img class="ic" src="ui/i-rot.png" alt="">かたむき</span><input type="range" id="selRot" min="-45" max="45" step="1" list="rot0"><datalist id="rot0"><option value="0"></option></datalist></label>
       <div class="row" id="selText"><div class="chips" id="selColor"></div><button class="chip" id="selVert" aria-pressed="false">縦書き</button></div>
       <div class="row" id="selPhoto"><div class="chips" id="selShape"></div><button class="chip" id="selFuchi">白いフチ</button><button class="chip" id="selKado">かどをまるく</button></div>
     </div>
@@ -119,11 +126,11 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 
   <section class="steps">
     <nav class="tabs" role="tablist">
-      <button role="tab" data-t="1" aria-selected="true"><b>1</b>むき</button>
-      <button role="tab" data-t="2"><b>2</b>ことば</button>
-      <button role="tab" data-t="3"><b>3</b>スタンプ</button>
-      <button role="tab" data-t="4"><b>4</b>写真</button>
-      <button role="tab" data-t="5"><b>5</b>しあげ</button>
+      <button role="tab" data-t="1" aria-selected="true"><img class="tic" src="ui/i-muki.png" alt=""><span><b>1</b>むき</span></button>
+      <button role="tab" data-t="2"><img class="tic" src="ui/i-kotoba.png" alt=""><span><b>2</b>ことば</span></button>
+      <button role="tab" data-t="3"><img class="tic" src="ui/i-stamp.png" alt=""><span><b>3</b>スタンプ</span></button>
+      <button role="tab" data-t="4"><img class="tic" src="ui/i-photo.png" alt=""><span><b>4</b>写真</span></button>
+      <button role="tab" data-t="5"><img class="tic" src="ui/i-shiage.png" alt=""><span><b>5</b>しあげ</span></button>
     </nav>
 
     <div class="pane" data-p="1">
@@ -136,7 +143,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
       <div class="cont">
         <b>前のつづきから作る</b>
         <p class="note" style="margin:2px 0 8px">しあげで保存した「つづきファイル」を開くと、その続きから作れます。</p>
-        <label class="btn sub big file">つづきファイルを開く<input type="file" id="openFile" accept=".json,application/json"></label>
+        <label class="btn sub big file"><img class="ic" src="ui/i-opendata.png" alt="">つづきファイルを開く<input type="file" id="openFile" accept=".json,application/json"></label>
         <p class="note" id="openMsg" role="status"></p>
       </div>
       <div class="next"><span></span><button class="btn" data-go="2">つぎへ ことば</button></div>
@@ -161,7 +168,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 
     <div class="pane" data-p="4" hidden>
       <h2>写真を入れる</h2>
-      <label class="btn big file">写真をえらぶ<input type="file" id="photoFile" accept="image/*" multiple></label>
+      <label class="btn big file"><img class="ic" src="ui/i-photo.png" alt="">写真をえらぶ<input type="file" id="photoFile" accept="image/*" multiple></label>
       <div class="next"><button class="btn sub" data-go="3">もどる</button><button class="btn" data-go="5">つぎへ しあげ</button></div>
     </div>
 
@@ -177,18 +184,18 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
       <div class="cont" style="margin-top:0">
         <label for="fileName" style="font-size:14px">だれの？（ファイルの名前になります）</label>
         <input type="text" id="fileName" placeholder="例）はなこ" style="margin:4px 0 8px">
-        <button class="btn big" id="saveData">つづきファイルを保存</button>
+        <button class="btn big" id="saveData"><img class="ic" src="ui/i-savedata.png" alt="">つづきファイルを保存</button>
         <p class="note">次の時間に「1 むき」の「つづきファイルを開く」から続きができます。字・写真・スタンプも ぜんぶ入ります。</p>
       </div>
       <h3>できあがりを保存する</h3>
       <div style="display:grid;gap:8px">
-        <button class="btn big" id="savePdf">PDFで保存（はがきサイズ・印刷用）</button>
-        <button class="btn sub big" id="savePng">画像で保存（PNG）</button>
-        <button class="btn sub big" id="printBtn" hidden>このまま印刷する</button>
+        <button class="btn big" id="savePdf"><img class="ic" src="ui/i-pdf.png" alt="">PDFで保存（はがきサイズ・印刷用）</button>
+        <button class="btn sub big" id="savePng"><img class="ic" src="ui/i-png.png" alt="">画像で保存（PNG）</button>
+        <button class="btn sub big" id="printBtn" hidden><img class="ic" src="ui/i-print.png" alt="">このまま印刷する</button>
       </div>
       <p id="msgOut" role="status"></p>
       <p class="note">はがきに印刷するときは、用紙を「はがき」、倍率を「100%（実際のサイズ）」にしてください。</p>
-      <div class="next"><button class="btn sub" data-go="4">もどる</button><button class="btn sub" id="resetAll">はじめから作り直す</button></div>
+      <div class="next"><button class="btn sub" data-go="4">もどる</button><button class="btn sub" id="resetAll"><img class="ic" src="ui/i-reset.png" alt=""><span class="lbl">はじめから作り直す</span></button></div>
     </div>
   </section>
 </main>
@@ -435,7 +442,7 @@ function renderK(){
     return `<div class="kcard"><div class="khead"><b>${t.no}${t.full}</b><span class="kst${has?' ok':''}">${has?'書いた字が入っています':'いまは仮の字'}</span></div>
     <div class="note" style="margin:0">書き方：${t.lines.map(l=>'「'+l+'」').join(v?' ／ ':' ／ ')}（${v?'右の列から':'上の行から'}）</div>
     ${has?`<div class="kprev"><img src="${e.imgs[o]}" alt="${t.full}の書いた字"></div>`:''}
-    <div class="row"><label class="btn file sm">${has?'とり直す':'書いた字を入れる'}<input type="file" accept="image/*" data-r="${r}"></label>${has?`<button class="btn sub sm" data-clear="${r}">仮の字にもどす</button>`:''}</div>
+    <div class="row"><label class="btn file sm"><img class="ic" src="ui/i-load.png" alt="">${has?'とり直す':'書いた字を入れる'}<input type="file" accept="image/*" data-r="${r}"></label>${has?`<button class="btn sub sm" data-clear="${r}"><img class="ic" src="ui/i-revert.png" alt="">仮の字にもどす</button>`:''}</div>
     </div>`}).join('');
 }
 $('#modeChips').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;layout(false);if(sel&&!vis(sel)){sel=null;showSel()}renderK();refresh()});
@@ -487,8 +494,8 @@ function persist(){const pack=withK=>JSON.stringify({...st,els:st.els.filter(e=>
   try{localStorage.setItem(KEY,pack(true))}catch(_){try{localStorage.setItem(KEY,pack(false))}catch(__){}}}
 function clean(d){d.els=d.els.filter(e=>e.role!=='date'&&e.role!=='name');if(!BGS[d.bg])d.bg='shiro';for(const e of d.els)if(e.color&&!COLORS[e.color])e.color='sumi';return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.els&&['k1','k2'].every(r=>d.els.some(e=>e.role===r))){st=clean(d);uid=Math.max(0,...st.els.map(e=>e.id))+1;[W,H]=st.orient==='v'?[1000,1480]:[1480,1000];cv.width=Math.round(W*PK);cv.height=Math.round(H*PK);return true}}catch(_){}return false}
-$('#resetAll').addEventListener('click',()=>{const b=$('#resetAll');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='もう一度おすと消えます';setTimeout(()=>{b.dataset.c='';b.textContent='はじめから作り直す'},3000);return}
-  b.dataset.c='';b.textContent='はじめから作り直す';fresh();sel=null;showSel();fillInputs();refresh();go(1)});
+$('#resetAll').addEventListener('click',()=>{const b=$('#resetAll'),t=$('#resetAll .lbl');if(b.dataset.c!=='1'){b.dataset.c='1';t.textContent='もう一度おすと消えます';setTimeout(()=>{b.dataset.c='';t.textContent='はじめから作り直す'},3000);return}
+  b.dataset.c='';t.textContent='はじめから作り直す';fresh();sel=null;showSel();fillInputs();refresh();go(1)});
 
 /* ---------- 1つ戻る・1つ進む ---------- */
 let hist=[],fut=[],htimer=null,restoring=false;
