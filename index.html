@@ -218,10 +218,14 @@ const CATS=[
  ['rt','令和（たて）',LOGO.t,'tallg'],
  ['ry','令和（よこ）',LOGO.y,'wide'],
  ['kw','ひつじ かわいい',KAWAII,''],
- ['hw','ひつじ 和風',['hitsuji','hitsuji-jump','hitsuji-oyako','hitsuji-suwaru','hitsuji-sensu','hitsuji-mafura','hitsuji-kimono','hitsuji-ume','ema'],''],
+ ['ff','ひつじ ふわふわ',[...['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'],...['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10']],''],
+ ['hw','ひつじ 和風',['hitsuji','hitsuji-jump','hitsuji-oyako','hitsuji-suwaru','hitsuji-sensu','hitsuji-mafura','hitsuji-kimono','hitsuji-ume','ema','w1','w2','w3','w4','w5','w6','w7','w8','w9','w10'],''],
+ ['hm','ひつじ もよう',['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10'],''],
  ['fd','筆と金',['b-hitsuji','b-jump','b-oyako','b-kao','b-kadomatsu','b-fuji','b-tsuru','b-kame','b-daruma','b-ume','b-sensu','b-mizuhiki'],''],
  ['eg','えんぎもの',['kadomatsu','take','ume','fuji','tsuru','kame','daruma','sensu','mizuhiki','shishimai','inaho','kagamimochi','shimekazari','manekineko','tai','takarabune','kozuchi','tsubaki','yukiusagi'],''],
- ['ek','えんぎもの かわいい',['e-sensu','e-shimekazari','e-takarabune','e-kozuchi','e-komedawara','e-tai','e-tsuru','e-kame','e-manekineko','e-hotei','a-yukiusagi','a-nanten','a-tsubaki','a-matsu'],''],
+ ['ek','えんぎもの かわいい',['e-sensu','e-shimekazari','e-takarabune','e-kozuchi','e-komedawara','e-tai','e-tsuru','e-kame','e-manekineko','e-hotei','a-yukiusagi','a-nanten','a-tsubaki','a-matsu','l1','l2','l3','l4','l5','l6','l7','l8','l9','l10'],''],
+ ['kz','かざり・わく',[...['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10'],...['r1','r2','r3','r4','r5','r6','r7','r8','r9','r10']],''],
+ ['my','もよう',[...['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'],...['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']],''],
  ['as','あそび',['tako','kendama','hagoita','koma','a-tako','a-hane','a-kendama','a-dendendaiko','a-otoshidama','a-fukuwarai'],''],
  ['tb','たべもの',['osechi','ozoni','yakimochi','mikan','f-osechi','f-ozoni','f-yakimochi','f-oshiruko','f-mikan','f-kamaboko','f-datemaki','f-kurikinton','f-kuromame','f-ebi'],'']];
 let cat='2027';
@@ -489,7 +493,7 @@ function renderStamps(){
 }
 $('#catChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;renderStamps()});
 $('#illGrid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=st.orient==='v',n=st.els.filter(x=>x.kind==='ill'||x.kind==='logo').length;
-  const w=/^reiwa-t/.test(k)?(v?.14:.1):/^(reiwa-y|y2027)/.test(k)?(v?.6:.45):(v?.3:.22);
+  const w=/^reiwa-t/.test(k)?(v?.14:.1):/^(reiwa-y|y2027)/.test(k)?(v?.6:.45):/^[dr]\d+$/.test(k)?(v?.55:.4):(v?.3:.22);
   const el=mkImg({kind:/^(reiwa|y2027)/.test(k)?'logo':'ill',key:k,w,x:clamp(.3+(n*.13)%.45,.1,.9),y:v?.5:.55});insertImg(el);sel=el;showSel();refresh()});
 
 /* ---------- 写真・じぶんのイラスト ---------- */
