@@ -155,6 +155,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 
     <div class="pane" data-p="2" hidden>
       <h2>ことばをえらぶ</h2>
+      <p class="lead">入れることばを えらびます。いくつでも えらべます。</p>
       <div class="chips" id="modeChips"></div>
       <div class="guide" id="guide"></div>
       <div id="kCards"></div>
@@ -235,8 +236,10 @@ const CATS=[
  ['hd','日づけの字',o=>[1,2,3,4,5,6].flatMap(i=>[o+'-gantan',o+'-reiwa','date'].map(t=>'x'+i+'-'+t)),'']];
 let cat='2027';
 /* ことば：①②。仮の字は2行（たて書きは2列）。箱のたて横の比：たて書き 1:3、よこ書き 4:1 */
-const KT={k1:{no:'①',full:'あけましておめでとうございます',lines:['あけまして','おめでとうございます']},k2:{no:'②',full:'今年もよろしくお願いします',lines:['今年も','よろしくお願いします']}};
-const MODES=[[1,'①あけましておめでとうございます'],[2,'②今年もよろしくお願いします'],[3,'③どちらも']];
+const KT={k1:{no:'①',full:'あけましておめでとうございます',lines:['あけまして','おめでとうございます']},k2:{no:'②',full:'今年もよろしくお願いします',lines:['今年も','よろしくお願いします']},k3:{no:'③',full:'新年の目標',lines:['今年は〇〇を','がんばります'],hint:'例「今年は〇〇を／がんばります」「今年は〇〇な／1年にします」'}};
+const KR=['k1','k2','k3'];
+const KPOS={v:[[{x:.80,y:.50,w:.28}],[{x:.82,y:.50,w:.28},{x:.59,y:.56,w:.20}],[{x:.85,y:.50,w:.24},{x:.62,y:.55,w:.18},{x:.42,y:.55,w:.18}]],h:[[{x:.40,y:.46,w:.90}],[{x:.40,y:.42,w:.90},{x:.40,y:.64,w:.68}],[{x:.40,y:.38,w:.80},{x:.40,y:.58,w:.62},{x:.40,y:.76,w:.62}]]};
+
 const DATES=['','元旦','令和九年　元旦','二〇二七年　元旦','2027年　元旦','2027.1.1'];
 /* 位置と大きさ（はがきの短い辺＝1。たて100mm） */
 const LAY={
@@ -254,7 +257,8 @@ const ok=i=>i&&i.complete&&i.naturalWidth>0;
 const role=r=>st.els.find(e=>e.role===r);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const vis=e=>!(e.t==='kotoba'&&!(st.mode===3||st.mode===(e.role==='k1'?1:2)));
+const vis=e=>!(e.t==='kotoba'&&!st.on[e.role]);
+const onList=()=>KR.filter(r=>st.on[r]);
 
 function mkText(r,text,font,color){return{id:uid++,t:'text',role:r,text,font,color,size:.03,vert:false,x:.5,y:.5,rot:0}}
 function mkImg(o){return Object.assign({id:uid++,t:'img',x:.5,y:.5,w:.4,rot:0,auto:false},o)}
@@ -262,10 +266,10 @@ function mkK(r){return{id:uid++,t:'kotoba',role:r,imgs:{v:null,h:null},color:'su
 function insertImg(el){const i=st.els.findIndex(e=>e.t!=='img');st.els.splice(i<0?st.els.length:i,0,el)}
 
 function fresh(){
-  st={orient:'v',mode:3,bg:'shiro',deco:'none',els:[]};
+  st={orient:'v',on:{k1:true,k2:true,k3:false},bg:'shiro',deco:'none',els:[]};
   st.els.push(mkImg({role:'logo',key:'y2027-4',kind:'logo',auto:true}));
   st.els.push(mkImg({role:'ill',key:'hitsuji-sensu',kind:'ill',auto:true}));
-  st.els.push(mkK('k1'),mkK('k2'));
+  st.els.push(mkK('k1'),mkK('k2'),mkK('k3'));
   layout(true);
 }
 function layout(all){
@@ -273,12 +277,12 @@ function layout(all){
   [W,H]=o==='v'?[1000,1480]:[1480,1000];
   for(const e of st.els){
     if(e.t==='text'){const p=L[e.role];Object.assign(e,{x:p.x,y:p.y,rot:0,size:p.s})}
-    else if(e.t==='kotoba'){const p=L.k[st.mode===3?3:1][e.role];Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}
+    else if(e.t==='kotoba'){const ol=onList(),i=ol.indexOf(e.role);if(i>=0){const p=KPOS[o][ol.length-1][i];Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}}
     else if(e.role==='logo'){
       const p=L.logo,m=e.key.match(/^reiwa-([ty])(\d)$/);
       if(m){const nk='reiwa-'+(o==='v'?'t':'y')+m[2];if(nk!==e.key){e.key=nk;e.auto=true}}
       if(e.auto||all){if(/^reiwa-t/.test(e.key))Object.assign(e,{x:.13,y:.33,w:.14,rot:0});else Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}
-    }else if(e.role==='ill'&&(e.auto||all)){const p=st.mode===3?L.ill3:L.ill;Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}
+    }else if(e.role==='ill'&&(e.auto||all)){const n=onList().length,p=n>=3?(o==='v'?{x:.19,y:.6,w:.26}:L.ill3):n===2?L.ill3:L.ill;Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}
     else{const m=e.key&&e.key.match(/^reiwa-([ty])(\d)$/);
       if(m){const nk='reiwa-'+(o==='v'?'t':'y')+m[2];if(nk!==e.key){e.key=nk;e.w=o==='v'?.14:.45}}
       const x=e.key&&e.key.match(/^(x\d-)([vh])-(.+)$/);
@@ -421,7 +425,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(!sel||sel.lock)return;e.preventDefault();setSize(sel,sizeOf(sel)*(e.deltaY<0?1.06:1/1.06));syncSel();req();save()},{passive:false});
 
 /* ---------- えらんだものの調整 ---------- */
-const NAMES={logo:'年のもじ',date:'日づけ',name:'名前・住所',ill:'スタンプ',k1:'①あけましておめでとうございます',k2:'②今年もよろしくお願いします'};
+const NAMES={logo:'年のもじ',date:'日づけ',name:'名前・住所',ill:'スタンプ',k1:'①あけましておめでとうございます',k2:'②今年もよろしくお願いします',k3:'③新年の目標'};
 const SHAPES={yoko:'よこなが',tate:'たてなが',kaku:'ましかく',maru:'まる',moto:'もとの形'};
 function syncSel(){
   if(!sel)return;const[a,b]=sizeRange(sel);$('#selSize').value=Math.round((Math.log(sizeOf(sel)/a)/Math.log(b/a))*1000);$('#selRot').value=sel.rot;
@@ -458,19 +462,19 @@ $('#oV').addEventListener('click',()=>setOrient('v'));$('#oH').addEventListener(
 
 /* ことば */
 function guideHTML(){const v=st.orient==='v';
-  return `<i style="${v?'width:26px;height:78px':'width:96px;height:24px'}"></i><div><b>${v?'たて書き':'よこ書き'}で書きます</b><br>紙のめやす：${v?'よこ10cm × たて30cm（1：3）':'よこ32cm × たて8cm（4：1）'}<br>どちらも2${v?'列':'行'}に分けると きれいに入ります。<br>背景をとうめいにした画像（PNG）を そのまま入れます。</div>`}
+  return `<i style="${v?'width:26px;height:78px':'width:96px;height:24px'}"></i><div><b>${v?'たて書き':'よこ書き'}で書きます</b><br>紙のめやす：${v?'よこ10cm × たて30cm（1：3）':'よこ32cm × たて8cm（4：1）'}<br>2${v?'列':'行'}に分けると きれいに入ります。<br>背景をとうめいにした画像（PNG）を そのまま入れます。</div>`}
 function renderK(){
-  $('#modeChips').innerHTML=MODES.map(([m,l])=>`<button class="chip" data-m="${m}" aria-pressed="${st.mode===m}">${l}</button>`).join('');
+  $('#modeChips').innerHTML=KR.map(r=>`<button class="chip" data-m="${r}" aria-pressed="${!!st.on[r]}">${KT[r].no}${KT[r].full}</button>`).join('');
   $('#guide').innerHTML=guideHTML();
   const o=st.orient,v=o==='v';
-  $('#kCards').innerHTML=['k1','k2'].filter(r=>vis(role(r))).map(r=>{const e=role(r),t=KT[r],has=!!e.imgs[o];
+  $('#kCards').innerHTML=KR.filter(r=>vis(role(r))).map(r=>{const e=role(r),t=KT[r],has=!!e.imgs[o];
     return `<div class="kcard"><div class="khead"><b>${t.no}${t.full}</b><span class="kst${has?' ok':''}">${has?'書いた字が入っています':'いまは仮の字'}</span></div>
-    <div class="note" style="margin:0">書き方：${t.lines.map(l=>'「'+l+'」').join(v?' ／ ':' ／ ')}（${v?'右の列から':'上の行から'}）</div>
+    <div class="note" style="margin:0">${t.hint?t.hint+'（'+(v?'右の列から':'上の行から')+'。自由に書いてOK）':'書き方：'+t.lines.map(l=>'「'+l+'」').join(' ／ ')+'（'+(v?'右の列から':'上の行から')+'）'}</div>
     ${has?`<div class="kprev"><img src="${e.imgs[o]}" alt="${t.full}の書いた字"></div>`:''}
     <div class="row"><label class="btn file sm"><img class="ic" src="ui/i-load.png" alt="">${has?'とり直す':'書いた字を入れる'}<input type="file" accept="image/*" data-r="${r}"></label>${has?`<button class="btn sub sm" data-clear="${r}"><img class="ic" src="ui/i-revert.png" alt="">仮の字にもどす</button>`:''}</div>
     </div>`}).join('');
 }
-$('#modeChips').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;layout(false);if(sel&&!vis(sel)){sel=null;showSel()}renderK();refresh()});
+$('#modeChips').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;st.on[b.dataset.m]=!st.on[b.dataset.m];layout(false);if(sel&&!vis(sel)){sel=null;showSel()}renderK();refresh()});
 $('#kCards').addEventListener('change',async e=>{
   const r=e.target.dataset.r;if(!r||!e.target.files[0])return;
   const el=role(r),o=st.orient,card=e.target.closest('.kcard');card.querySelector('.kst').textContent='読みこみ中…';
@@ -520,7 +524,7 @@ $('#illFile').addEventListener('change',async e=>{for(const f of e.target.files)
 function save(){persist();commit()}
 function persist(){const pack=withK=>JSON.stringify({...st,els:st.els.filter(e=>!e.src).map(({_bb,...r})=>withK||r.t!=='kotoba'?r:{...r,imgs:{v:null,h:null}})});
   try{localStorage.setItem(KEY,pack(true))}catch(_){try{localStorage.setItem(KEY,pack(false))}catch(__){}}}
-function clean(d){d.els=d.els.filter(e=>e.role!=='date'&&e.role!=='name');if(!BGS[d.bg])d.bg='shiro';for(const e of d.els)if(e.color&&!COLORS[e.color])e.color='sumi';return d}
+function clean(d){if(!d.on){const m=d.mode||3;d.on={k1:m!==2,k2:m!==1,k3:false}}delete d.mode;if(!d.els.some(e=>e.role==='k3')){const k=mkK('k3');k.id=Date.now();d.els.push(k)}d.els=d.els.filter(e=>e.role!=='date'&&e.role!=='name');if(!BGS[d.bg])d.bg='shiro';for(const e of d.els)if(e.color&&!COLORS[e.color])e.color='sumi';return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.els&&['k1','k2'].every(r=>d.els.some(e=>e.role===r))){st=clean(d);uid=Math.max(0,...st.els.map(e=>e.id))+1;[W,H]=st.orient==='v'?[1000,1480]:[1480,1000];cv.width=Math.round(W*PK);cv.height=Math.round(H*PK);return true}}catch(_){}return false}
 $('#resetAll').addEventListener('click',()=>{const b=$('#resetAll'),t=$('#resetAll .lbl');if(b.dataset.c!=='1'){b.dataset.c='1';t.textContent='もう一度おすと消えます';setTimeout(()=>{b.dataset.c='';t.textContent='はじめから作り直す'},3000);return}
   b.dataset.c='';t.textContent='はじめから作り直す';fresh();sel=null;showSel();fillInputs();refresh();go(1)});
