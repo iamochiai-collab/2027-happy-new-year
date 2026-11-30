@@ -329,7 +329,7 @@ function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
 const BGIMG={seigaiha:'青海波',asanoha:'麻の葉',ume:'梅',kinpaku:'金箔',yukiwa:'雪輪'};
 const bgSrc=()=>st.bgImg&&BGIMG[st.bgImg]?`bg/${st.bgImg}-${st.orient}.jpg`:null;
 function drawBg(c){
-  const b=BGS[st.bg]||BGS.shiro,bs=bgSrc();c.fillStyle=bs?'#fbf5ea':b[1];c.fillRect(0,0,W,H);
+  const b=BGS[st.bg]||BGS.shiro,bs=bgSrc();c.fillStyle=bs?'#ffffff':b[1];c.fillRect(0,0,W,H);
   if(bs){const i=getImg(bs);if(ok(i)){const s=Math.max(W/i.naturalWidth,H/i.naturalHeight),iw=i.naturalWidth*s,ih=i.naturalHeight*s;c.drawImage(i,(W-iw)/2,(H-ih)/2,iw,ih)}return}
   if(st.bg==='kin'){const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(150,110,30,.18)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   if(st.bg==='washi'||st.bg==='kin'){const r=rng(7);c.lineWidth=1.4;c.strokeStyle='rgba(140,105,60,.10)';
