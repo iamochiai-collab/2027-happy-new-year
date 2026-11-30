@@ -80,6 +80,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .note{font-size:13px;color:var(--sub);margin:8px 0 0}
 #msgOut{min-height:1.6em;font-weight:700;color:var(--red)}
 #printArea{display:none}
+.lockb[aria-pressed=true]{background:var(--redt);border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
 .ic{width:26px;height:26px;vertical-align:-7px;margin-right:6px;flex:none}
 .big .ic{width:32px;height:32px;vertical-align:-9px}
 .btn:not(.sub) .ic{background:#fff8ef;border-radius:8px;padding:2px}
@@ -116,7 +118,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
     <p class="hint">文字・イラスト・写真をさわると、えらんで動かせます。2本指でひろげると大きくなります。</p>
     <div class="sel" id="sel" hidden>
       <div class="selhead"><b id="selName">えらんだもの</b>
-        <div class="row"><button class="btn sub sm" id="selUp"><img class="ic" src="ui/i-up.png" alt="">前へ</button><button class="btn sub sm" id="selDown"><img class="ic" src="ui/i-down.png" alt="">うしろへ</button><button class="btn sub sm" id="selDel"><img class="ic" src="ui/i-del.png" alt="">けす</button><button class="btn sub sm" id="selOff"><img class="ic" src="ui/i-close.png" alt="">とじる</button></div></div>
+        <div class="row"><button class="btn sub sm lockb" id="selLock" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#5a3a2a" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="#d9563f" stroke="#5a3a2a" stroke-width="2"/></svg><span class="lbl">ロックする</span></button><button class="btn sub sm" id="selUp"><img class="ic" src="ui/i-up.png" alt="">前へ</button><button class="btn sub sm" id="selDown"><img class="ic" src="ui/i-down.png" alt="">うしろへ</button><button class="btn sub sm" id="selDel"><img class="ic" src="ui/i-del.png" alt="">けす</button><button class="btn sub sm" id="selOff"><img class="ic" src="ui/i-close.png" alt="">とじる</button></div></div>
       <label class="sl"><span><img class="ic" src="ui/i-size.png" alt="">大きさ</span><input type="range" id="selSize" min="0" max="1000"></label>
       <label class="sl"><span><img class="ic" src="ui/i-rot.png" alt="">かたむき</span><input type="range" id="selRot" min="-45" max="45" step="1" list="rot0"><datalist id="rot0"><option value="0"></option></datalist></label>
       <div class="row" id="selText"><div class="chips" id="selColor"></div><button class="chip" id="selVert" aria-pressed="false">縦書き</button></div>
@@ -268,7 +270,9 @@ function layout(all){
       if(m){const nk='reiwa-'+(o==='v'?'t':'y')+m[2];if(nk!==e.key){e.key=nk;e.auto=true}}
       if(e.auto||all){if(/^reiwa-t/.test(e.key))Object.assign(e,{x:.13,y:.33,w:.14,rot:0});else Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}
     }else if(e.role==='ill'&&(e.auto||all)){const p=st.mode===3?L.ill3:L.ill;Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}
-    else{e.x=clamp(e.x,.05,.95);e.y=clamp(e.y,.05,.95)}
+    else{const m=e.key&&e.key.match(/^reiwa-([ty])(\d)$/);
+      if(m){const nk='reiwa-'+(o==='v'?'t':'y')+m[2];if(nk!==e.key){e.key=nk;e.w=o==='v'?.14:.45}}
+      e.x=clamp(e.x,.05,.95);e.y=clamp(e.y,.05,.95)}
   }
   cv.width=Math.round(W*PK);cv.height=Math.round(H*PK);
 }
@@ -354,6 +358,9 @@ function drawImg(c,el,K){
 function render(c,K,preview){
   drawBg(c);drawDeco(c);
   for(const e of st.els){if(!vis(e)){e._bb=null;continue}e.t==='text'?drawText(c,e):e.t==='kotoba'?drawK(c,e,preview):drawImg(c,e,K)}
+  if(preview)for(const e of st.els)if(e.lock&&e._bb){const b=e._bb;c.save();c.translate(e.x*W,e.y*H);c.rotate(e.rot*Math.PI/180);c.translate(b.w/2-6,-b.h/2+6);c.rotate(-e.rot*Math.PI/180);
+    c.beginPath();c.arc(0,0,24,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle='#c4252b';c.stroke();
+    c.beginPath();c.arc(0,-4,8,Math.PI,0);c.lineWidth=4;c.stroke();c.fillStyle='#c4252b';rr(c,-11,-4,22,16,3);c.fill();c.restore()}
   if(preview&&sel&&sel._bb){const b=sel._bb;c.save();c.translate(sel.x*W,sel.y*H);c.rotate(sel.rot*Math.PI/180);c.lineWidth=7;c.strokeStyle='rgba(255,255,255,.9)';c.strokeRect(-b.w/2-10,-b.h/2-10,b.w+20,b.h+20);c.setLineDash([16,10]);c.lineWidth=4;c.strokeStyle='#c4252b';c.strokeRect(-b.w/2-10,-b.h/2-10,b.w+20,b.h+20);c.restore()}
 }
 let pending=false;
@@ -378,15 +385,16 @@ function loadFileImg(f){return new Promise(res=>{const fr=new FileReader();fr.on
 /* ---------- touch / mouse ---------- */
 const ptrs=new Map();let drag=null,pinch=null;
 function toL(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-function hit(p){for(let i=st.els.length-1;i>=0;i--){const e=st.els[i],b=e._bb;if(!b)continue;const a=-e.rot*Math.PI/180,dx=p.x-e.x*W,dy=p.y-e.y*H,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(lx)<=b.w/2+12&&Math.abs(ly)<=b.h/2+12)return e}return null}
+function hit(p){return hit1(p,false)||hit1(p,true)}
+function hit1(p,lk){for(let i=st.els.length-1;i>=0;i--){const e=st.els[i],b=e._bb;if(!b||!!e.lock!==lk)continue;const a=-e.rot*Math.PI/180,dx=p.x-e.x*W,dy=p.y-e.y*H,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(lx)<=b.w/2+12&&Math.abs(ly)<=b.h/2+12)return e}return null}
 const sizeOf=e=>e.t==='text'?e.size:e.w;
 const sizeRange=e=>e.t==='text'?[.018,.4]:[.05,1.3];
 function setSize(e,v){const[a,b]=sizeRange(e);if(e.t==='text')e.size=clamp(v,a,b);else e.w=clamp(v,a,b)}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);const p=toL(e);ptrs.set(e.pointerId,p);
-  if(ptrs.size===1){sel=hit(p);drag=sel?{dx:p.x-sel.x*W,dy:p.y-sel.y*H}:null;showSel();req()}
-  else if(ptrs.size===2&&sel){drag=null;const[a,b]=[...ptrs.values()];pinch={d:dist(a,b)||1,s:sizeOf(sel)}}
+  if(ptrs.size===1){sel=hit(p);drag=sel&&!sel.lock?{dx:p.x-sel.x*W,dy:p.y-sel.y*H}:null;showSel();req()}
+  else if(ptrs.size===2&&sel&&!sel.lock){drag=null;const[a,b]=[...ptrs.values()];pinch={d:dist(a,b)||1,s:sizeOf(sel)}}
   e.preventDefault();
 });
 cv.addEventListener('pointermove',e=>{
@@ -396,7 +404,7 @@ cv.addEventListener('pointermove',e=>{
 });
 function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){drag=null;save()}}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{if(!sel)return;e.preventDefault();setSize(sel,sizeOf(sel)*(e.deltaY<0?1.06:1/1.06));syncSel();req();save()},{passive:false});
+cv.addEventListener('wheel',e=>{if(!sel||sel.lock)return;e.preventDefault();setSize(sel,sizeOf(sel)*(e.deltaY<0?1.06:1/1.06));syncSel();req();save()},{passive:false});
 
 /* ---------- えらんだものの調整 ---------- */
 const NAMES={logo:'年のもじ',date:'日づけ',name:'名前・住所',ill:'スタンプ',k1:'①あけましておめでとうございます',k2:'②今年もよろしくお願いします'};
@@ -405,6 +413,8 @@ function syncSel(){
   if(!sel)return;const[a,b]=sizeRange(sel);$('#selSize').value=Math.round((Math.log(sizeOf(sel)/a)/Math.log(b/a))*1000);$('#selRot').value=sel.rot;
   $('#selName').textContent=sel.kind==='photo'?'写真':NAMES[sel.role]||'スタンプ';
   const hasColor=sel.t==='text'||sel.t==='kotoba';
+  const lk=!!sel.lock;$('#selLock').setAttribute('aria-pressed',lk);$('#selLock .lbl').textContent=lk?'ロック中（さわるとはずす）':'ロックする';
+  for(const id of ['#selSize','#selRot','#selUp','#selDown','#selDel'])$(id).disabled=lk;
   $('#selText').hidden=!hasColor;$('#selVert').hidden=sel.t!=='text';$('#selPhoto').hidden=sel.kind!=='photo';$('#selDel').hidden=sel.t==='kotoba';
   if(hasColor){$('#selColor').innerHTML=Object.entries(COLORS).map(([k,v])=>`<button class="sw" data-c="${k}" aria-label="${v[0]}" aria-pressed="${sel.color===k}" style="background:${v[1]}"></button>`).join('');$('#selVert').setAttribute('aria-pressed',!!sel.vert)}
   if(sel.kind==='photo'){$('#selShape').innerHTML=Object.entries(SHAPES).map(([k,v])=>`<button class="chip sm" data-s="${k}" aria-pressed="${sel.shape===k}">${v}</button>`).join('');$('#selFuchi').setAttribute('aria-pressed',!!sel.fuchi);$('#selKado').setAttribute('aria-pressed',!!sel.kado)}
@@ -422,6 +432,7 @@ $('#selKado').addEventListener('click',()=>{if(sel){sel.kado=!sel.kado;syncSel()
 $('#selUp').addEventListener('click',()=>{if(!sel)return;const i=st.els.indexOf(sel);if(i<st.els.length-1){st.els.splice(i,1);st.els.splice(i+1,0,sel);refresh()}});
 $('#selDown').addEventListener('click',()=>{if(!sel)return;const i=st.els.indexOf(sel);if(i>0){st.els.splice(i,1);st.els.splice(i-1,0,sel);refresh()}});
 $('#selDel').addEventListener('click',()=>{if(!sel||sel.t==='kotoba')return;if(sel.t==='text'){sel.text='';fillInputs()}else st.els.splice(st.els.indexOf(sel),1);if(sel.role==='logo')sel=null;showSel();refresh()});
+$('#selLock').addEventListener('click',()=>{if(!sel)return;sel.lock=!sel.lock;if(sel.lock)drag=null;syncSel();refresh()});
 $('#selOff').addEventListener('click',()=>{sel=null;showSel();req()});
 
 /* ---------- 手順 ---------- */
@@ -458,7 +469,7 @@ $('#kCards').addEventListener('click',e=>{const b=e.target.closest('[data-clear]
 function chipsHTML(list,cur){return list.map((v,i)=>`<button class="chip" data-i="${i}" aria-pressed="${v===cur}">${esc(v)||'なし'}</button>`).join('')}
 function fontChips(id,cur){$(id).innerHTML=Object.entries(FONTS).map(([k,f])=>`<button class="chip sm" data-f="${k}" aria-pressed="${k===cur}" style="font-family:'${f.n}';font-weight:${f.w}">${f.l}</button>`).join('')}
 function fillInputs(){
-  renderK();
+  renderK();renderStamps();
   $('#oV').setAttribute('aria-pressed',st.orient==='v');$('#oH').setAttribute('aria-pressed',st.orient==='h');
   $('#bgChips').innerHTML=Object.entries(BGS).map(([k,v])=>`<button class="chip" data-b="${k}" aria-pressed="${st.bg===k}"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #bbb;background:${v[1]}"></span>${v[0]}</button>`).join('');
   $('#decoChips').innerHTML=Object.entries(DECOS).map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${st.deco===k}">${v}</button>`).join('');
@@ -471,7 +482,8 @@ $('#decoChips').addEventListener('click',e=>{const b=e.target.closest('[data-d]'
 $('#allColor').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;for(const t of st.els)if(t.color)t.color=b.dataset.c;syncSel();refresh()});
 
 function renderStamps(){
-  $('#catChips').innerHTML=CATS.map(c=>`<button class="chip sm" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${c[1]}</button>`).join('');
+  const cs=CATS.filter(c=>!(c[0]==='rt'&&st.orient!=='v')&&!(c[0]==='ry'&&st.orient!=='h'));if(!cs.some(c=>c[0]===cat))cat='2027';
+  $('#catChips').innerHTML=cs.map(c=>`<button class="chip sm" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${c[1]}</button>`).join('');
   const c=CATS.find(c=>c[0]===cat);$('#illGrid').className='grid '+c[3];
   $('#illGrid').innerHTML=c[2].map(k=>`<button class="tile" data-k="${k}"><img src="${src(k)}" alt="${c[1]}のスタンプ" loading="lazy"></button>`).join('');
 }
@@ -479,7 +491,6 @@ $('#catChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]')
 $('#illGrid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=st.orient==='v',n=st.els.filter(x=>x.kind==='ill'||x.kind==='logo').length;
   const w=/^reiwa-t/.test(k)?(v?.14:.1):/^(reiwa-y|y2027)/.test(k)?(v?.6:.45):(v?.3:.22);
   const el=mkImg({kind:/^(reiwa|y2027)/.test(k)?'logo':'ill',key:k,w,x:clamp(.3+(n*.13)%.45,.1,.9),y:v?.5:.55});insertImg(el);sel=el;showSel();refresh()});
-renderStamps();
 
 /* ---------- 写真・じぶんのイラスト ---------- */
 function shrink(i,maxSide,png){const s=Math.min(1,maxSide/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9)}
