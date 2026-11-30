@@ -179,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 
     <div class="pane" data-p="2" hidden>
       <h2>ことばを決めよう</h2>
-      <p class="lead">あいさつを1つえらびます。新年の目標も入れられます。</p>
+      <p class="lead">入れることばを1つえらびます。ほかのことばにしたいときは「その他」。新年の目標も入れられます。</p>
       <div class="chips" id="modeChips"></div>
       <div class="chips" id="goalChip" style="margin-top:8px"></div>
       <div class="guide" id="guide"></div>
@@ -268,8 +268,8 @@ const CATS=[
  ['hd','日づけの字',o=>[1,2,3,4,5,6].flatMap(i=>[o+'-gantan',o+'-reiwa','date'].map(t=>'x'+i+'-'+t)),'']];
 let cat='2027';
 /* ことば：①②。仮の字は2行（たて書きは2列）。箱のたて横の比：たて書き 1:3、よこ書き 4:1 */
-const KT={k1:{no:'①',full:'あけましておめでとうございます',lines:['あけまして','おめでとうございます']},k2:{no:'②',full:'今年もよろしくお願いします',lines:['今年も','よろしくお願いします']},k3:{no:'③',full:'新年の目標',lines:['今年は〇〇を','がんばります'],hint:'例「今年は〇〇を／がんばります」「今年は〇〇な／1年にします」'}};
-const KR=['k1','k2','k3'];
+const KT={k1:{no:'①',full:'あけましておめでとうございます',lines:['あけまして','おめでとうございます']},k2:{no:'②',full:'今年もよろしくお願いします',lines:['今年も','よろしくお願いします']},k3:{no:'③',full:'新年の目標',lines:['今年は〇〇を','がんばります'],hint:'例「今年は〇〇を／がんばります」「今年は〇〇な／1年にします」'},k4:{no:'',full:'その他のことば',lines:['ここに','すきなことば'],hint:'すきなことばを書こう'}};
+const KR=['k1','k2','k4','k3'];
 const KPOS={v:[[{x:.80,y:.50,w:.28}],[{x:.82,y:.50,w:.28},{x:.59,y:.56,w:.20}],[{x:.85,y:.50,w:.24},{x:.62,y:.55,w:.18},{x:.42,y:.55,w:.18}]],h:[[{x:.40,y:.46,w:.90}],[{x:.40,y:.42,w:.90},{x:.40,y:.64,w:.68}],[{x:.40,y:.38,w:.80},{x:.40,y:.58,w:.62},{x:.40,y:.76,w:.62}]]};
 
 const DATES=['','元旦','令和九年　元旦','二〇二七年　元旦','2027年　元旦','2027.1.1'];
@@ -299,7 +299,7 @@ function insertImg(el){const i=st.els.findIndex(e=>e.t!=='img');st.els.splice(i<
 
 function fresh(){
   st={orient:'v',picked:false,step:1,done:0,on:{k1:true,k2:false,k3:true},bg:'shiro',bgImg:null,deco:'none',els:[]};
-  st.els.push(mkK('k1'),mkK('k2'),mkK('k3'));
+  st.els.push(mkK('k1'),mkK('k2'),mkK('k3'),mkK('k4'));
   layout(true);
 }
 function layout(all){
@@ -455,7 +455,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(!sel||sel.lock)return;e.preventDefault();setSize(sel,sizeOf(sel)*(e.deltaY<0?1.06:1/1.06));syncSel();req();save()},{passive:false});
 
 /* ---------- えらんだものの調整 ---------- */
-const NAMES={logo:'年のもじ',date:'日づけ',name:'名前・住所',ill:'スタンプ',k1:'①あけましておめでとうございます',k2:'②今年もよろしくお願いします',k3:'③新年の目標'};
+const NAMES={logo:'年のもじ',date:'日づけ',name:'名前・住所',ill:'スタンプ',k1:'①あけましておめでとうございます',k2:'②今年もよろしくお願いします',k3:'③新年の目標',k4:'その他のことば'};
 const SHAPES={yoko:'よこなが',tate:'たてなが',kaku:'ましかく',maru:'まる',moto:'もとの形'};
 function syncSel(){
   if(!sel)return;const[a,b]=sizeRange(sel);$('#selSize').value=Math.round((Math.log(sizeOf(sel)/a)/Math.log(b/a))*1000);$('#selRot').value=sel.rot;
@@ -499,7 +499,7 @@ function stampCount(){return st.els.filter(e=>e.t==='img'&&e.kind!=='photo').len
 function renderCount(){const n=stampCount();$('#stampCount').innerHTML=`いま <b>${n}</b> こ（${n>=3?'3こ以上 OK！':'あと '+(3-n)+' こ'}）`}
 function check(n){
   if(n===1&&!st.picked)return 'たて か よこ を えらんでね';
-  if(n===2&&!st.on.k1&&!st.on.k2)return 'あいさつを1つ えらんでね';
+  if(n===2&&!st.on.k1&&!st.on.k2&&!st.on.k4)return 'ことばを1つ えらんでね';
   if(n===3&&stampCount()<3)return 'スタンプを3つ以上 えらんでね';
   return '';
 }
@@ -548,7 +548,7 @@ function guideHTML(){const v=st.orient==='v';
   return `<i style="${v?'width:26px;height:78px':'width:96px;height:24px'}"></i><div><b>${v?'たて書き':'よこ書き'}で書きます</b><br>紙のめやす：${v?'よこ10cm × たて30cm（1：3）':'よこ32cm × たて8cm（4：1）'}<br>2${v?'列':'行'}に分けると きれいに入ります。<br>背景をとうめいにした画像（PNG）を そのまま入れます。</div>`}
 function renderK(){
   const both=st.on.k1&&st.on.k2;
-  $('#modeChips').innerHTML=[['k1','①あけましておめでとうございます'],['k2','②今年もよろしくお願いします'],['both','①と②どちらも（先生のパスコード）']].map(([m,l])=>`<button class="chip" data-m="${m}" aria-pressed="${m==='both'?both:!both&&!!st.on[m]}">${l}</button>`).join('');
+  $('#modeChips').innerHTML=[['k1','①あけましておめでとうございます'],['k2','②今年もよろしくお願いします'],['k4','その他のことば（じぶんで決める）'],['both','①と②どちらも（先生のパスコード）']].map(([m,l])=>`<button class="chip" data-m="${m}" aria-pressed="${m==='both'?both:!both&&!!st.on[m]}">${l}</button>`).join('');
   $('#goalChip').innerHTML=`<button class="chip" data-g="k3" aria-pressed="${!!st.on.k3}">③新年の目標も入れる</button>`;
   $('#guide').innerHTML=guideHTML();
   const o=st.orient,v=o==='v';
@@ -562,7 +562,7 @@ function renderK(){
 function kChanged(){layout(false);if(sel&&!vis(sel)){sel=null;showSel()}renderK();refresh();$('#warn2').textContent=''}
 $('#goalChip').addEventListener('click',e=>{if(!e.target.closest('[data-g]'))return;st.on.k3=!st.on.k3;kChanged()});
 $('#modeChips').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='both'){if(st.on.k1&&st.on.k2)return;if(!await askPass('①と②の どちらも入れるには、先生のパスコードを入れてください'))return;st.on.k1=st.on.k2=true}else{st.on.k1=m==='k1';st.on.k2=m==='k2'}
+  if(m==='both'){if(st.on.k1&&st.on.k2)return;if(!await askPass('①と②の どちらも入れるには、先生のパスコードを入れてください'))return;st.on.k1=st.on.k2=true;st.on.k4=false}else{st.on.k1=m==='k1';st.on.k2=m==='k2';st.on.k4=m==='k4'}
   kChanged()});
 $('#kCards').addEventListener('change',async e=>{
   const r=e.target.dataset.r;if(!r||!e.target.files[0])return;
@@ -613,7 +613,7 @@ $('#illFile').addEventListener('change',async e=>{if(stampCount()+e.target.files
 function save(){persist();commit()}
 function persist(){const pack=withK=>JSON.stringify({...st,els:st.els.filter(e=>!e.src).map(({_bb,...r})=>withK||r.t!=='kotoba'?r:{...r,imgs:{v:null,h:null}})});
   try{localStorage.setItem(KEY,pack(true))}catch(_){try{localStorage.setItem(KEY,pack(false))}catch(__){}}}
-function clean(d){if(!d.step){d.step=1;d.done=0;d.picked=true}if(!d.on){const m=d.mode||3;d.on={k1:m!==2,k2:m!==1,k3:false}}delete d.mode;if(!d.els.some(e=>e.role==='k3')){const k=mkK('k3');k.id=Date.now();d.els.push(k)}d.els=d.els.filter(e=>e.role!=='date'&&e.role!=='name');if(!BGS[d.bg])d.bg='shiro';for(const e of d.els)if(e.color&&!COLORS[e.color])e.color='sumi';return d}
+function clean(d){if(d.els&&!d.els.some(e=>e.role==='k4')){const k=mkK('k4');k.id=Date.now()+1;d.els.push(k)}if(!d.step){d.step=1;d.done=0;d.picked=true}if(!d.on){const m=d.mode||3;d.on={k1:m!==2,k2:m!==1,k3:false}}delete d.mode;if(!d.els.some(e=>e.role==='k3')){const k=mkK('k3');k.id=Date.now();d.els.push(k)}d.els=d.els.filter(e=>e.role!=='date'&&e.role!=='name');if(!BGS[d.bg])d.bg='shiro';for(const e of d.els)if(e.color&&!COLORS[e.color])e.color='sumi';return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.els&&['k1','k2'].every(r=>d.els.some(e=>e.role===r))){st=clean(d);uid=Math.max(0,...st.els.map(e=>e.id))+1;[W,H]=st.orient==='v'?[1000,1480]:[1480,1000];cv.width=Math.round(W*PK);cv.height=Math.round(H*PK);return true}}catch(_){}return false}
 $('#resetAll').addEventListener('click',async()=>{if(!await askPass('はじめから作り直すと、いまの年賀状は消えます。先生のパスコードを入れてください'))return;
   fresh();sel=null;showSel();fillInputs();refresh();resetHist();showStep();toTop()});
