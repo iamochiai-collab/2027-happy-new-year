@@ -81,6 +81,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #msgOut{min-height:1.6em;font-weight:700;color:var(--red)}
 #printArea{display:none}
 .undo .btn{white-space:nowrap}
+@media(max-width:600px){.undo .ul{display:none}.undo #undoBtn .ic,.undo #redoBtn .ic{margin:0}}
 @media(max-width:860px){body[data-step="1"] .stage{display:none}.undo{gap:6px}.undo .btn{font-size:12px;padding:4px 8px;min-height:38px}.undo .ic{width:20px;height:20px;margin-right:3px}
 .sel .row .btn{font-size:0;padding:4px 6px;min-height:40px}.sel .row .btn .ic{margin:0;width:28px;height:28px}.sel .row .btn .lbl{font-size:0}.sel .selhead{flex-wrap:nowrap}.sel .selhead b{font-size:13px}}
 .ocard{display:grid;width:100%;gap:8px;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:12px;margin-top:10px;cursor:pointer;text-align:left}
@@ -116,7 +117,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .tabs button{position:relative}.tabs button span{white-space:nowrap}.tabs b{position:absolute;top:3px;left:3px}
 .tabs button[aria-selected=true] .tic{background:#fff8ef;border-radius:8px;padding:1px}
 .sl span{display:flex;align-items:center}
-.undo{display:flex;gap:8px;justify-content:center}
+.undo{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .undo .btn:disabled{opacity:.4;cursor:default}
 .cont{margin-top:20px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--panel)}
 .cats{margin-bottom:10px}
@@ -140,7 +141,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 <header><h1>年賀状メーカー</h1><p>2027年（令和9年）は ひつじ年</p></header>
 <main class="app">
   <section class="stage" aria-label="はがきのプレビュー">
-    <div class="undo"><button class="btn sub sm" id="undoBtn" disabled><img class="ic" src="ui/i-undo.png" alt="">1つ戻る</button><button class="btn sub sm" id="redoBtn" disabled><img class="ic" src="ui/i-redo.png" alt="">1つ進む</button><button class="btn sub sm" id="midSave"><img class="ic" src="ui/i-savedata.png" alt="">とちゅうで保存</button></div>
+    <div class="undo"><button class="btn sub sm" id="undoBtn" disabled aria-label="1つ戻る"><img class="ic" src="ui/i-undo.png" alt=""><span class="ul">1つ戻る</span></button><button class="btn sub sm" id="redoBtn" disabled aria-label="1つ進む"><img class="ic" src="ui/i-redo.png" alt=""><span class="ul">1つ進む</span></button><button class="btn sub sm" id="midSave"><img class="ic" src="ui/i-savedata.png" alt="">とちゅうで保存</button><button class="btn sub sm" id="resetAll"><img class="ic" src="ui/i-reset.png" alt="">リセット</button></div>
     <canvas id="cv" aria-label="作っている年賀状"></canvas>
     <p class="hint">文字・イラスト・写真をさわると、えらんで動かせます。2本指でひろげると大きくなります。</p>
     <div class="sel" id="sel" hidden>
@@ -221,7 +222,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
       </div>
       <p id="msgOut" role="status"></p>
       <p class="note">はがきに印刷するときは、用紙を「はがき」、倍率を「100%（実際のサイズ）」にしてください。</p>
-      <div class="next"><button class="btn sub" data-back="4">もどる</button><button class="btn sub" id="resetAll"><img class="ic" src="ui/i-reset.png" alt=""><span class="lbl">はじめから作り直す</span></button></div>
+      <div class="next"><button class="btn sub" data-back="4">もどる</button></div>
     </div>
   </section>
 </main>
@@ -615,7 +616,7 @@ function persist(){const pack=withK=>JSON.stringify({...st,els:st.els.filter(e=>
   try{localStorage.setItem(KEY,pack(true))}catch(_){try{localStorage.setItem(KEY,pack(false))}catch(__){}}}
 function clean(d){if(d.els&&!d.els.some(e=>e.role==='k4')){const k=mkK('k4');k.id=Date.now()+1;d.els.push(k)}if(!d.step){d.step=1;d.done=0;d.picked=true}if(!d.on){const m=d.mode||3;d.on={k1:m!==2,k2:m!==1,k3:false}}delete d.mode;if(!d.els.some(e=>e.role==='k3')){const k=mkK('k3');k.id=Date.now();d.els.push(k)}d.els=d.els.filter(e=>e.role!=='date'&&e.role!=='name');if(!BGS[d.bg])d.bg='shiro';for(const e of d.els)if(e.color&&!COLORS[e.color])e.color='sumi';return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.els&&['k1','k2'].every(r=>d.els.some(e=>e.role===r))){st=clean(d);uid=Math.max(0,...st.els.map(e=>e.id))+1;[W,H]=st.orient==='v'?[1000,1480]:[1480,1000];cv.width=Math.round(W*PK);cv.height=Math.round(H*PK);return true}}catch(_){}return false}
-$('#resetAll').addEventListener('click',async()=>{if(!await askPass('はじめから作り直すと、いまの年賀状は消えます。先生のパスコードを入れてください'))return;
+$('#resetAll').addEventListener('click',async()=>{if(!await askPass('リセットすると、いまの年賀状は消えて、ステップ1からやり直しになります。先生のパスコードを入れてください'))return;
   fresh();sel=null;showSel();fillInputs();refresh();resetHist();showStep();toTop()});
 
 /* ---------- 1つ戻る・1つ進む ---------- */
