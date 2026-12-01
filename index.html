@@ -308,7 +308,7 @@ function layout(all){
   [W,H]=o==='v'?[1000,1480]:[1480,1000];
   for(const e of st.els){
     if(e.t==='text'){const p=L[e.role];Object.assign(e,{x:p.x,y:p.y,rot:0,size:p.s})}
-    else if(e.t==='kotoba'){const ol=onList(),i=ol.indexOf(e.role);if(i>=0){const p=KPOS[o][ol.length-1][i];Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}}
+    else if(e.t==='kotoba'){const ol=onList(),i=ol.indexOf(e.role);if(i>=0){const p=KPOS[o][ol.length-1][i];Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0});e.placed=true}else e.placed=false}
     else if(e.role==='logo'){
       const p=L.logo,m=e.key.match(/^reiwa-([ty])(\d)$/);
       if(m){const nk='reiwa-'+(o==='v'?'t':'y')+m[2];if(nk!==e.key){e.key=nk;e.auto=true}}
@@ -561,11 +561,19 @@ function renderK(){
     <div class="row"><label class="btn file sm"><img class="ic" src="ui/i-load.png" alt="">${has?'とり直す':'書いた字を入れる'}<input type="file" accept="image/*" data-r="${r}"></label>${has?`<button class="btn sub sm" data-clear="${r}"><img class="ic" src="ui/i-revert.png" alt="">仮の字にもどす</button>`:''}</div>
     </div>`}).join('');
 }
-function kChanged(){layout(false);if(sel&&!vis(sel)){sel=null;showSel()}renderK();refresh();$('#warn2').textContent=''}
-$('#goalChip').addEventListener('click',e=>{if(!e.target.closest('[data-g]'))return;st.on.k3=!st.on.k3;kChanged()});
-$('#modeChips').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+function kChanged(prev){
+  const o=st.orient,ol=onList(),gone=KR.filter(r=>prev[r]&&!st.on[r]&&r!=='k3').map(role);
+  for(const r of KR){if(!st.on[r]||prev[r])continue;const e=role(r);
+    const g=r!=='k3'&&gone.shift();
+    if(g)Object.assign(e,{x:g.x,y:g.y,w:g.w,rot:g.rot,lock:false});
+    else{const others=st.els.filter(x=>x.t==='kotoba'&&x!==e&&vis(x)),busy=(x,y)=>others.some(q=>Math.hypot(q.x-x,q.y-y)<.08);
+      if(!e.placed||busy(e.x,e.y)){const slots=KPOS[o][ol.length-1],p=slots.find(q=>!busy(q.x,q.y))||slots[ol.indexOf(r)];Object.assign(e,{x:p.x,y:p.y,w:p.w,rot:0})}}
+    e.placed=true}
+if(sel&&!vis(sel)){sel=null;showSel()}renderK();refresh();$('#warn2').textContent=''}
+$('#goalChip').addEventListener('click',e=>{if(!e.target.closest('[data-g]'))return;const prev={...st.on};st.on.k3=!st.on.k3;kChanged(prev)});
+$('#modeChips').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,prev={...st.on};
   if(m==='both'){if(st.on.k1&&st.on.k2)return;if(!await askPass('①と②の どちらも入れるには、先生のパスコードを入れてください'))return;st.on.k1=st.on.k2=true;st.on.k4=false}else{st.on.k1=m==='k1';st.on.k2=m==='k2';st.on.k4=m==='k4'}
-  kChanged()});
+  kChanged(prev)});
 $('#kCards').addEventListener('change',async e=>{
   const r=e.target.dataset.r;if(!r||!e.target.files[0])return;
   const el=role(r),o=st.orient,card=e.target.closest('.kcard');card.querySelector('.kst').textContent='読みこみ中…';
