@@ -202,7 +202,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 
     <div class="pane" data-p="4" hidden>
       <h2>写真を入れよう</h2>
-      <p class="lead">写真を入れないときは、そのまま「つぎへ」。</p>
+      <p class="lead">写真は1まいまで入れられます。入れないときは、そのまま「つぎへ」。</p>
       <label class="btn big file"><img class="ic" src="ui/i-photo.png" alt="">写真をえらぶ<input type="file" id="photoFile" accept="image/*" multiple></label>
       <div class="next"><button class="btn sub" data-back="3">もどる</button><button class="btn" data-next="4">つぎへ すすむ</button></div>
     </div>
@@ -607,7 +607,9 @@ $('#illGrid').addEventListener('click',async e=>{const b=e.target.closest('[data
 /* ---------- 写真・じぶんのイラスト ---------- */
 function hasAlpha(i){try{const c=document.createElement('canvas'),k=Math.min(1,200/Math.max(i.naturalWidth,i.naturalHeight));c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;for(let j=3;j<d.length;j+=4)if(d[j]<250)return true}catch(_){}return false}
 function shrink(i,maxSide,png){const s=Math.min(1,maxSide/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9)}
-$('#photoFile').addEventListener('change',async e=>{let n=0;for(const f of e.target.files){const i=await loadFileImg(f);if(!i)continue;
+$('#photoFile').addEventListener('change',async e=>{const pc=st.els.filter(x=>x.kind==='photo').length;
+  if(pc+e.target.files.length>1&&!st.unlockPhoto){if(!await askPass('写真を2まい以上 入れるには、先生のパスコードを入れてください')){e.target.value='';return}st.unlockPhoto=true}
+  let n=0;for(const f of e.target.files){const i=await loadFileImg(f);if(!i)continue;
   const ta=hasAlpha(i);
   const el=mkImg({kind:'photo',src:shrink(i,1800,ta),shape:ta?'moto':'yoko',fuchi:!ta,kado:false,w:st.orient==='v'?.5:.36,x:st.orient==='v'?.4+n*.05:.74-n*.05,y:st.orient==='v'?.55+n*.05:.5+n*.05,rot:n%2?3:-2});
   st.els.splice(0,0,el);sel=el;n++}e.target.value='';showSel();refresh()});
