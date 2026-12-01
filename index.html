@@ -604,18 +604,29 @@ $('#illGrid').addEventListener('click',async e=>{const b=e.target.closest('[data
   const el=mkImg({kind:/^(reiwa|y2027)/.test(k)?'logo':'ill',key:k,w,x:sp[0],y:sp[1]});insertImg(el);sel=el;showSel();refresh()});
 
 /* ---------- 写真・じぶんのイラスト ---------- */
+function hasAlpha(i){try{const c=document.createElement('canvas'),k=Math.min(1,200/Math.max(i.naturalWidth,i.naturalHeight));c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;for(let j=3;j<d.length;j+=4)if(d[j]<250)return true}catch(_){}return false}
 function shrink(i,maxSide,png){const s=Math.min(1,maxSide/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9)}
 $('#photoFile').addEventListener('change',async e=>{let n=0;for(const f of e.target.files){const i=await loadFileImg(f);if(!i)continue;
-  const el=mkImg({kind:'photo',src:shrink(i,1800,false),shape:'yoko',fuchi:true,kado:false,w:st.orient==='v'?.5:.36,x:st.orient==='v'?.4+n*.05:.74-n*.05,y:st.orient==='v'?.55+n*.05:.5+n*.05,rot:n%2?3:-2});
+  const ta=hasAlpha(i);
+  const el=mkImg({kind:'photo',src:shrink(i,1800,ta),shape:ta?'moto':'yoko',fuchi:!ta,kado:false,w:st.orient==='v'?.5:.36,x:st.orient==='v'?.4+n*.05:.74-n*.05,y:st.orient==='v'?.55+n*.05:.5+n*.05,rot:n%2?3:-2});
   st.els.splice(0,0,el);sel=el;n++}e.target.value='';showSel();refresh()});
 $('#illFile').addEventListener('change',async e=>{if(stampCount()+e.target.files.length>9&&!st.unlock10){if(!await askPass('スタンプを10こ以上 入れるには、先生のパスコードを入れてください')){e.target.value='';return}st.unlock10=true}for(const f of e.target.files){const i=await loadFileImg(f);if(!i)continue;const el=mkImg({kind:'ill',src:shrink(i,1400,true),w:.3});insertImg(el);sel=el}e.target.value='';showSel();refresh()});
 
 /* ---------- 保存（この端末の中だけ） ---------- */
+let dbP=null;const idb=()=>dbP||(dbP=new Promise((res,rej)=>{try{const r=indexedDB.open('nengajo2027',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const idbDo=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+let idbBusy=false,idbDirty=false;
+function idbSave(){if(idbBusy){idbDirty=true;return}idbBusy=true;const v=JSON.stringify({t:Date.now(),st:{...st,els:st.els.map(({_bb,...r})=>r)}});
+  idbDo('readwrite',os=>{os.put(v,'cur')}).catch(()=>{}).finally(()=>{idbBusy=false;if(idbDirty){idbDirty=false;idbSave()}})}
 function save(){persist();commit()}
-function persist(){const pack=withK=>JSON.stringify({...st,els:st.els.filter(e=>!e.src).map(({_bb,...r})=>withK||r.t!=='kotoba'?r:{...r,imgs:{v:null,h:null}})});
+function persist(){idbSave();const pack=withK=>JSON.stringify({t:Date.now(),...st,els:st.els.filter(e=>!e.src).map(({_bb,...r})=>withK||r.t!=='kotoba'?r:{...r,imgs:{v:null,h:null}})});
   try{localStorage.setItem(KEY,pack(true))}catch(_){try{localStorage.setItem(KEY,pack(false))}catch(__){}}}
 function clean(d){if(d.els&&!d.els.some(e=>e.role==='k4')){const k=mkK('k4');k.id=Date.now()+1;d.els.push(k)}if(!d.step){d.step=1;d.done=0;d.picked=true}if(!d.on){const m=d.mode||3;d.on={k1:m!==2,k2:m!==1,k3:false}}delete d.mode;if(!d.els.some(e=>e.role==='k3')){const k=mkK('k3');k.id=Date.now();d.els.push(k)}d.els=d.els.filter(e=>e.role!=='date'&&e.role!=='name');if(!BGS[d.bg])d.bg='shiro';for(const e of d.els)if(e.color&&!COLORS[e.color])e.color='sumi';return d}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.els&&['k1','k2'].every(r=>d.els.some(e=>e.role===r))){st=clean(d);uid=Math.max(0,...st.els.map(e=>e.id))+1;[W,H]=st.orient==='v'?[1000,1480]:[1480,1000];cv.width=Math.round(W*PK);cv.height=Math.round(H*PK);return true}}catch(_){}return false}
+async function load(){let a=null,b=null;try{const r=await Promise.race([idbDo('readonly',os=>os.get('cur')),new Promise(z=>setTimeout(()=>z(null),2500))]);if(r){const o=JSON.parse(r);a=o.st;if(a)a.t=o.t}}catch(_){}
+  try{b=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+  const okd=d=>d&&d.els&&['k1','k2'].every(r=>d.els.some(e=>e.role===r));
+  let d=okd(a)?a:null;if(okd(b)&&(!d||(b.t||0)>(d.t||0)+1000))d=b;
+  try{if(d){delete d.t;st=clean(d);uid=Math.max(0,...st.els.map(e=>e.id))+1;[W,H]=st.orient==='v'?[1000,1480]:[1480,1000];cv.width=Math.round(W*PK);cv.height=Math.round(H*PK);return true}}catch(_){}return false}
 $('#resetAll').addEventListener('click',async()=>{if(!await askPass('リセットすると、いまの年賀状は消えて、ステップ1からやり直しになります。先生のパスコードを入れてください'))return;
   fresh();sel=null;showSel();fillInputs();refresh();resetHist();showStep();toTop()});
 
@@ -671,8 +682,8 @@ if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=
 async function finish(){if(st.done>=5)return;st.done=5;persist();showStep();await showClear('ステップ5','年賀状のできあがり！')}
 
 /* ---------- はじめ ---------- */
-if(!load())fresh();
-fillInputs();req();fontsReady().then(req);document.fonts&&document.fonts.ready.then(req);setTimeout(req,1500);setTimeout(req,4000);persist();resetHist();showStep();
+fresh();fillInputs();showStep();
+load().then(okL=>{if(!okL)fresh();fillInputs();req();fontsReady().then(req);document.fonts&&document.fonts.ready.then(req);setTimeout(req,1500);setTimeout(req,4000);persist();resetHist();showStep()});
 }
 </script>
 </body>
