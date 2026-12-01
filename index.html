@@ -146,7 +146,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
     <p class="hint">文字・イラスト・写真をさわると、えらんで動かせます。2本指でひろげると大きくなります。</p>
     <div class="sel" id="sel" hidden>
       <div class="selhead"><b id="selName">えらんだもの</b>
-        <div class="row"><button class="btn sub sm lockb" id="selLock" aria-label="ロック" title="ロック" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#5a3a2a" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="#d9563f" stroke="#5a3a2a" stroke-width="2"/></svg><span class="lbl">ロックする</span></button><button class="btn sub sm" id="selUp" aria-label="前へ" title="前へ"><img class="ic" src="ui/i-up.png" alt="">前へ</button><button class="btn sub sm" id="selDown" aria-label="うしろへ" title="うしろへ"><img class="ic" src="ui/i-down.png" alt="">うしろへ</button><button class="btn sub sm" id="selDel" aria-label="けす" title="けす"><img class="ic" src="ui/i-del.png" alt="">けす</button><button class="btn sub sm" id="selOff" aria-label="とじる" title="とじる"><img class="ic" src="ui/i-close.png" alt="">とじる</button></div></div>
+        <div class="row"><button class="btn sub sm lockb" id="selLock" aria-label="ロック" title="ロック" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#5a3a2a" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="#d9563f" stroke="#5a3a2a" stroke-width="2"/></svg><span class="lbl">ロックする</span></button><button class="btn sub sm" id="selFlip" aria-pressed="false" aria-label="左右はんてん" title="左右はんてん"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke="#5a3a2a" stroke-width="1.8" stroke-dasharray="2.5 2"/><path d="M10 6 3 18h7z" fill="#d9563f" stroke="#5a3a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 6l7 12h-7z" fill="#fff8ef" stroke="#5a3a2a" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="lbl">はんてん</span></button><button class="btn sub sm" id="selUp" aria-label="前へ" title="前へ"><img class="ic" src="ui/i-up.png" alt="">前へ</button><button class="btn sub sm" id="selDown" aria-label="うしろへ" title="うしろへ"><img class="ic" src="ui/i-down.png" alt="">うしろへ</button><button class="btn sub sm" id="selDel" aria-label="けす" title="けす"><img class="ic" src="ui/i-del.png" alt="">けす</button><button class="btn sub sm" id="selOff" aria-label="とじる" title="とじる"><img class="ic" src="ui/i-close.png" alt="">とじる</button></div></div>
       <label class="sl"><span><img class="ic" src="ui/i-size.png" alt="">大きさ</span><input type="range" id="selSize" min="0" max="1000"></label>
       <label class="sl"><span><img class="ic" src="ui/i-rot.png" alt="">かたむき</span><input type="range" id="selRot" min="-45" max="45" step="1" list="rot0"><datalist id="rot0"><option value="0"></option></datalist></label>
       <div class="row" id="selText"><div class="chips" id="selColor"></div><button class="chip" id="selVert" aria-pressed="false">縦書き</button></div>
@@ -248,7 +248,7 @@ const FONTS={fude:{n:'Yuji Syuku',w:400,l:'筆'},mincho:{n:'Shippori Mincho',w:7
 const COLORS={sumi:['墨','#1d1a18'],shu:['朱','#c4252b'],kin:['金','#b8892b'],kon:['紺','#1f3a6b']};
 const BGS={shiro:['しろ','#ffffff'],washi:['和紙','#f4ecdd'],sakura:['さくら','#fbe4e7'],kin:['うすい金','#f3e6c3'],mizu:['みずいろ','#e5f0f7'],wakaba:['わかば','#ebf3df'],fuji:['ふじいろ','#eee8f4']};
 const DECOS={none:'なし',fuchi:'金のふち',obi:'紅白のおび',nami:'青海波（なみ）'};
-const LOGO={t:[1,2,3,4,5,6].map(i=>'reiwa-t'+i),y:[1,2,3,4,5,6].map(i=>'reiwa-y'+i),n:[1,2,3,4,5,6].map(i=>'y2027-'+i)};
+const LOGO={t:[1,2,3,4,5,6].map(i=>'reiwa-t'+i),y:[1,2,3,4,5,6].map(i=>'reiwa-y'+i),n:[1,2,3,4,5,6,7].map(i=>'y2027-'+i)};
 const KAWAII=['k-yaa','k-ocha','k-jump','k-nenne','k-mafura','k-kimono','k-sensu','k-ozoni','k-kagami','k-sanbiki','k-tako','k-hagoita','k-koma','k-mochitsuki','k-yukidaruma','k-onsen','k-mikan','k-daruma','k-fuji','k-hanataba'];
 const CATS=[
  ['2027','2027',LOGO.n,'wide'],
@@ -397,7 +397,7 @@ function drawImg(c,el,K){
   const img=getImg(el.src||src(el.key)),w=el.w*S;
   if(!ok(img)){el._bb={w,h:w};return}
   const nr=img.naturalHeight/img.naturalWidth;
-  c.save();c.translate(el.x*W,el.y*H);c.rotate(el.rot*Math.PI/180);
+  c.save();c.translate(el.x*W,el.y*H);c.rotate(el.rot*Math.PI/180);if(el.flip)c.scale(-1,1);
   if(el.kind!=='photo'){const h=w*nr;c.drawImage(img,-w/2,-h/2,w,h);el._bb={w,h};c.restore();return}
   const ratio={yoko:.75,tate:4/3,kaku:1,maru:1,moto:nr}[el.shape]||.75,h=w*ratio,pad=el.fuchi?w*.045:0;
   if(el.fuchi){c.save();c.shadowColor='rgba(40,20,0,.28)';c.shadowBlur=16*K;c.shadowOffsetY=5*K;c.fillStyle='#fff';shapePath(c,el,w+2*pad,h+2*pad);c.fill();c.restore()}
@@ -464,7 +464,7 @@ function syncSel(){
   const hasColor=false;
   const lk=!!sel.lock;$('#selLock').setAttribute('aria-pressed',lk);$('#selLock .lbl').textContent=lk?'ロック中（さわるとはずす）':'ロックする';
   for(const id of ['#selSize','#selRot','#selUp','#selDown','#selDel'])$(id).disabled=lk;
-  $('#selText').hidden=!hasColor;$('#selVert').hidden=sel.t!=='text';$('#selPhoto').hidden=sel.kind!=='photo';$('#selDel').hidden=sel.t==='kotoba';
+  $('#selText').hidden=!hasColor;$('#selVert').hidden=sel.t!=='text';$('#selPhoto').hidden=sel.kind!=='photo';$('#selDel').hidden=sel.t==='kotoba';$('#selFlip').hidden=sel.t!=='img';$('#selFlip').disabled=lk;$('#selFlip').setAttribute('aria-pressed',!!sel.flip);
   if(hasColor){$('#selColor').innerHTML=Object.entries(COLORS).map(([k,v])=>`<button class="sw" data-c="${k}" aria-label="${v[0]}" aria-pressed="${sel.color===k}" style="background:${v[1]}"></button>`).join('');$('#selVert').setAttribute('aria-pressed',!!sel.vert)}
   if(sel.kind==='photo'){$('#selShape').innerHTML=Object.entries(SHAPES).map(([k,v])=>`<button class="chip sm" data-s="${k}" aria-pressed="${sel.shape===k}">${v}</button>`).join('');$('#selFuchi').setAttribute('aria-pressed',!!sel.fuchi);$('#selKado').setAttribute('aria-pressed',!!sel.kado)}
 }
@@ -481,6 +481,7 @@ $('#selKado').addEventListener('click',()=>{if(sel){sel.kado=!sel.kado;syncSel()
 $('#selUp').addEventListener('click',()=>{if(!sel)return;const i=st.els.indexOf(sel);if(i<st.els.length-1){st.els.splice(i,1);st.els.splice(i+1,0,sel);refresh()}});
 $('#selDown').addEventListener('click',()=>{if(!sel)return;const i=st.els.indexOf(sel);if(i>0){st.els.splice(i,1);st.els.splice(i-1,0,sel);refresh()}});
 $('#selDel').addEventListener('click',()=>{if(!sel||sel.t==='kotoba')return;if(sel.t==='text'){sel.text='';fillInputs()}else st.els.splice(st.els.indexOf(sel),1);if(sel.role==='logo')sel=null;showSel();refresh()});
+$('#selFlip').addEventListener('click',()=>{if(!sel||sel.lock||sel.t!=='img')return;sel.flip=!sel.flip;syncSel();refresh()});
 $('#selLock').addEventListener('click',()=>{if(!sel)return;sel.lock=!sel.lock;if(sel.lock)drag=null;syncSel();refresh()});
 $('#selOff').addEventListener('click',()=>{sel=null;showSel();req()});
 
