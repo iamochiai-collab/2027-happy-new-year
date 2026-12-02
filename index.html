@@ -80,6 +80,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .note{font-size:13px;color:var(--sub);margin:8px 0 0}
 #msgOut{min-height:1.6em;font-weight:700;color:var(--red)}
 #printArea{display:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.ptile{aspect-ratio:.45}
 .undo .btn{white-space:nowrap}
 @media(max-width:600px){.undo .ul{display:none}.undo #undoBtn .ic,.undo #redoBtn .ic{margin:0}}
 @media(max-width:860px){body[data-step="1"] .stage{display:none}.undo{gap:6px}.undo .btn{font-size:12px;padding:4px 8px;min-height:38px}.undo .ic{width:20px;height:20px;margin-right:3px}
@@ -184,6 +185,12 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
       <div class="chips" id="modeChips"></div>
       <div class="chips" id="goalChip" style="margin-top:8px"></div>
       <div class="guide" id="guide"></div>
+      <div class="cont" id="personBox" style="margin:0 0 4px" hidden>
+        <b>番号をえらぶ</b>
+        <p class="note" style="margin:2px 0 8px">先生が字を入れている人は、じぶんの番号をえらぶと、下の仮の字と入れかえられます。</p>
+        <div class="chips" id="personChips"></div>
+        <p class="warn" id="personNote"></p>
+      </div>
       <div id="kCards"></div>
       <p class="warn" id="warn2"></p>
       <div class="next"><button class="btn sub" data-back="1">もどる</button><button class="btn" data-next="2">つぎへ すすむ</button></div>
@@ -271,6 +278,10 @@ let cat='2027';
 /* ことば：①②。仮の字は2行（たて書きは2列）。箱のたて横の比：たて書き 1:3、よこ書き 4:1 */
 const KT={k1:{no:'①',full:'あけましておめでとうございます',lines:['あけまして','おめでとうございます']},k2:{no:'②',full:'今年もよろしくお願いします',lines:['今年も','よろしくお願いします']},k3:{no:'③',full:'新年の目標',lines:['今年は〇〇を','がんばります'],hint:'例「今年は〇〇を／がんばります」「今年は〇〇な／1年にします」'},k4:{no:'',full:'その他のことば',lines:['ここに','すきなことば'],hint:'すきなことばを書こう'}};
 const KR=['k1','k2','k4','k3'];
+/* 番号ごとの文字スタンプ（先生が書いた字を入れておく）。o:'v'=たて書き 'h'=よこ書き */
+const PEOPLE={
+ '001':[{k:'p001-1',l:'今年もよろしくお願いします',o:'v'},{k:'p001-2',l:'仕事に慣れることを頑張ります。',o:'v'}],
+};
 const KPOS={v:[[{x:.80,y:.50,w:.28}],[{x:.82,y:.50,w:.28},{x:.59,y:.56,w:.20}],[{x:.85,y:.50,w:.24},{x:.62,y:.55,w:.18},{x:.42,y:.55,w:.18}]],h:[[{x:.40,y:.46,w:.90}],[{x:.40,y:.42,w:.90},{x:.40,y:.64,w:.68}],[{x:.40,y:.38,w:.80},{x:.40,y:.58,w:.62},{x:.40,y:.76,w:.62}]]};
 
 const DATES=['','元旦','令和九年　元旦','二〇二七年　元旦','2027年　元旦','2027.1.1'];
@@ -553,11 +564,16 @@ function renderK(){
   $('#modeChips').innerHTML=[['k1','①あけましておめでとうございます'],['k2','②今年もよろしくお願いします'],['k4','その他のことば（じぶんで決める）'],['both','①と②どちらも（先生のパスコード）']].map(([m,l])=>`<button class="chip" data-m="${m}" aria-pressed="${m==='both'?both:!both&&!!st.on[m]}">${l}</button>`).join('');
   $('#goalChip').innerHTML=`<button class="chip" data-g="k3" aria-pressed="${!!st.on.k3}">③新年の目標も入れる</button>`;
   $('#guide').innerHTML=guideHTML();
-  const o=st.orient,v=o==='v';
+  const o=st.orient,v=o==='v',nums=Object.keys(PEOPLE);
+  $('#personBox').hidden=!nums.length;
+  $('#personChips').innerHTML=nums.map(n=>`<button class="chip" data-p="${n}" aria-pressed="${st.person===n}">${n}</button>`).join('')+`<button class="chip" data-p="" aria-pressed="${!st.person}">えらばない</button>`;
+  const pl=(PEOPLE[st.person]||[]).filter(p=>!p.o||p.o===o);
+  $('#personNote').textContent=st.person&&!pl.length?`${st.person}番の字は${v?'よこ':'たて'}書きだけです。はがきの向きと合わないので、ここには出ません。`:'';
   $('#kCards').innerHTML=KR.filter(r=>vis(role(r))).map(r=>{const e=role(r),t=KT[r],has=!!e.imgs[o];
     return `<div class="kcard"><div class="khead"><b>${t.no}${t.full}</b><span class="kst${has?' ok':''}">${has?'書いた字が入っています':'いまは仮の字'}</span></div>
     <div class="note" style="margin:0">${t.hint?t.hint+'（'+(v?'右の列から':'上の行から')+'。自由に書いてOK）':'書き方：'+t.lines.map(l=>'「'+l+'」').join(' ／ ')+'（'+(v?'右の列から':'上の行から')+'）'}</div>
     ${has?`<div class="kprev"><img src="${e.imgs[o]}" alt="${t.full}の書いた字"></div>`:''}
+    ${pl.length?`<div class="note" style="margin:4px 0 0;font-weight:700">${esc(st.person)}番の字から えらぶ</div><div class="pgrid">${pl.map(p=>`<button class="tile ptile" data-pk="${p.k}" data-pr="${r}" aria-pressed="${e.imgs[o]===src(p.k)}" title="${esc(p.l)}"><img src="${src(p.k)}" alt="${esc(p.l)}"></button>`).join('')}</div>`:''}
     <div class="row"><label class="btn file sm"><img class="ic" src="ui/i-load.png" alt="">${has?'とり直す':'書いた字を入れる'}<input type="file" accept="image/*" data-r="${r}"></label>${has?`<button class="btn sub sm" data-clear="${r}"><img class="ic" src="ui/i-revert.png" alt="">仮の字にもどす</button>`:''}</div>
     </div>`}).join('');
 }
@@ -581,7 +597,9 @@ $('#kCards').addEventListener('change',async e=>{
   if(!out){card.querySelector('.kst').textContent='読みこめませんでした';return}
   el.imgs[o]=out;sel=el;showSel();renderK();refresh();
 });
-$('#kCards').addEventListener('click',e=>{const b=e.target.closest('[data-clear]');if(!b)return;const el=role(b.dataset.clear);el.imgs[st.orient]=null;renderK();refresh()});
+$('#personChips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.person=b.dataset.p||null;renderK();save()});
+$('#kCards').addEventListener('click',e=>{const pk=e.target.closest('[data-pk]');if(pk){const el=role(pk.dataset.pr);el.imgs[st.orient]=src(pk.dataset.pk);sel=el;showSel();renderK();refresh();return}
+  const b=e.target.closest('[data-clear]');if(!b)return;const el=role(b.dataset.clear);el.imgs[st.orient]=null;renderK();refresh()});
 
 function chipsHTML(list,cur){return list.map((v,i)=>`<button class="chip" data-i="${i}" aria-pressed="${v===cur}">${esc(v)||'なし'}</button>`).join('')}
 function fontChips(id,cur){$(id).innerHTML=Object.entries(FONTS).map(([k,f])=>`<button class="chip sm" data-f="${k}" aria-pressed="${k===cur}" style="font-family:'${f.n}';font-weight:${f.w}">${f.l}</button>`).join('')}
