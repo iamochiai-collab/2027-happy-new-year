@@ -82,6 +82,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #msgOut{min-height:1.6em;font-weight:700;color:var(--red)}
 #printArea{display:none}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.ptile{aspect-ratio:.45}
+.pgrid.h{grid-template-columns:1fr}.pgrid.h .ptile{aspect-ratio:3.6;padding:6px 10px}.pgrid.h .ptile img{width:100%;height:100%;object-fit:contain}
 .undo .btn{white-space:nowrap}
 @media(max-width:600px){.undo .ul{display:none}.undo #undoBtn .ic,.undo #redoBtn .ic{margin:0}}
 @media(max-width:860px){body[data-step="1"] .stage{display:none}.undo{gap:6px}.undo .btn{font-size:12px;padding:4px 8px;min-height:38px}.undo .ic{width:20px;height:20px;margin-right:3px}
@@ -292,6 +293,7 @@ const PEOPLE={
  '009':[{k:'p009-1',l:'明けましておめでとうございます',o:'v'},{k:'p009-2',l:'今年は仕事をがんばります',o:'v'}],
  '010':[{k:'p010-1',l:'あけましておめでとうございます',o:'v'},{k:'p010-2',l:'今年もよろしくお願いします',o:'v'}],
  '011':[{k:'p011-1',l:'あけましておめでとうございます。',o:'v'},{k:'p011-2',l:'今年もよろしくおねがいします。',o:'v'}],
+ '012':[{k:'p012-1',l:'あけましておめでとうございます',o:'h'},{k:'p012-2',l:'今年は3年生の時間めいいっぱいたのしむことをがんばります。',o:'h'}],
 };
 const KPOS={v:[[{x:.80,y:.50,w:.28}],[{x:.82,y:.50,w:.28},{x:.59,y:.56,w:.20}],[{x:.85,y:.50,w:.24},{x:.62,y:.55,w:.18},{x:.42,y:.55,w:.18}]],h:[[{x:.40,y:.46,w:.90}],[{x:.40,y:.42,w:.90},{x:.40,y:.64,w:.68}],[{x:.40,y:.38,w:.80},{x:.40,y:.58,w:.62},{x:.40,y:.76,w:.62}]]};
 
@@ -584,7 +586,7 @@ function renderK(){
     return `<div class="kcard"><div class="khead"><b>${t.no}${t.full}</b><span class="kst${has?' ok':''}">${has?'書いた字が入っています':'いまは仮の字'}</span></div>
     <div class="note" style="margin:0">${t.hint?t.hint+'（'+(v?'右の列から':'上の行から')+'。自由に書いてOK）':'書き方：'+t.lines.map(l=>'「'+l+'」').join(' ／ ')+'（'+(v?'右の列から':'上の行から')+'）'}</div>
     ${has?`<div class="kprev"><img src="${e.imgs[o]}" alt="${t.full}の書いた字"></div>`:''}
-    ${pl.length?`<div class="note" style="margin:4px 0 0;font-weight:700">${esc(st.person)}番の字から えらぶ</div><div class="pgrid">${pl.map(p=>`<button class="tile ptile" data-pk="${p.k}" data-pr="${r}" aria-pressed="${e.imgs[o]===src(p.k)}" title="${esc(p.l)}"><img src="${src(p.k)}" alt="${esc(p.l)}"></button>`).join('')}</div>`:''}
+    ${pl.length?`<div class="note" style="margin:4px 0 0;font-weight:700">${esc(st.person)}番の字から えらぶ</div><div class="pgrid${o==='h'?' h':''}">${pl.map(p=>`<button class="tile ptile" data-pk="${p.k}" data-pr="${r}" aria-pressed="${e.imgs[o]===src(p.k)}" title="${esc(p.l)}"><img src="${src(p.k)}" alt="${esc(p.l)}"></button>`).join('')}</div>`:''}
     <div class="row"><label class="btn file sm"><img class="ic" src="ui/i-load.png" alt="">${has?'とり直す':'書いた字を入れる'}<input type="file" accept="image/*" data-r="${r}"></label>${has?`<button class="btn sub sm" data-clear="${r}"><img class="ic" src="ui/i-revert.png" alt="">仮の字にもどす</button>`:''}</div>
     </div>`}).join('');
 }
